@@ -1,0 +1,112 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نتائج الطلاب</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; background-color: #f4f4f9; }
+        input { padding: 10px; width: 250px; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        #result, #allResults { margin-top: 20px; font-size: 1.2em; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <h2>استعلم عن نتيجتك</h2>
+    <input type="text" id="nid" placeholder="أدخل الرقم القومي">
+    <button onclick="searchStudent()">بحث</button>
+    <div id="result"></div>
+    <div id="allResults"></div>
+
+    <script>
+        const students = [
+            {name:"ابراهيم محمد يوسف علي", nid:"30602172300353", gpa:2.75},
+            {name:"احمد عايد يوسف عشيري", nid:"30609202302873", gpa:2.71},
+            {name:"أسماء احمد علي حسن", nid:"30604252302821", gpa:3.15},
+            {name:"الرميساء سعد محمد عبد النبي", nid:"30601082300765", gpa:3.36},
+            {name:"امنية احمد علي ميهوب", nid:"30605042300644", gpa:3.52},
+            {name:"ايمان ممدوح عبد التواب سعداوي", nid:"30412012306203", gpa:3.00},
+            {name:"آية احمد سيد جبالي", nid:"30602012306843", gpa:3.14},
+            {name:"تقوى ابراهيم محمد ابراهيم", nid:"30609022302328", gpa:3.47},
+            {name:"ثريا عيد محمد عبد الحميد", nid:"30510202303563", gpa:3.35},
+            {name:"حبيبه حمدي ابراهيم ابوالنور", nid:"30609102302485", gpa:3.31},
+            {name:"حبيبه صبحي ابراهيم معوض", nid:"30609212301905", gpa:3.35},
+            {name:"حسام اشرف ممدوح سيد", nid:"30607042302097", gpa:3.37},
+            {name:"داليا حسين صميده محمد", nid:"30410242300147", gpa:2.57},
+            {name:"داليا محمد محمد عبد السلام", nid:"30607052302923", gpa:3.40},
+            {name:"رضوه زايد عبد العزيز حجاج", nid:"30601192302127", gpa:3.41},
+            {name:"رضوى احمد انور حافظ", nid:"30511202302261", gpa:2.99},
+            {name:"رضوى محمد فتحي علي", nid:"30510072301202", gpa:3.15},
+            {name:"ريم حمدي سيد الرامي", nid:"30607122300842", gpa:2.46},
+            {name:"ساره سامح ابو سريع سيد", nid:"30601132300249", gpa:2.86},
+            {name:"شروق محمد ابراهيم جابر", nid:"30605102303303", gpa:3.64},
+            {name:"شهد محمود محمد عبدالفضيل", nid:"30602072300127", gpa:3.37},
+            {name:"عبدالله رجب عبدالفتاح محمد", nid:"30607012301894", gpa:3.25},
+            {name:"علا حسين عبدالرازق لملوم", nid:"30603212302288", gpa:3.42},
+            {name:"منار حسن علي عبدالرحمن", nid:"30411172300965", gpa:3.85},
+            {name:"فاطمه محمد حسين عبدالفتاح", nid:"30601182301947", gpa:3.19},
+            {name:"محمد أحمد نوبي أحمد", nid:"30404302300397", gpa:3.33},
+            {name:"فاطمه محمد السيد احمد", nid:"30603192300925", gpa:3.35},
+            {name:"فاطمه ياسر محمد علي", nid:"30601102305386", gpa:3.16},
+            {name:"مريم سيد قرني عبدالحفيظ", nid:"30701192300528", gpa:2.93},
+            {name:"فاطمه محمد ابراهيم نعمان", nid:"30512022300461", gpa:2.78},
+            {name:"محمد عاشور صلاح محمد", nid:"30510212300678", gpa:2.34},
+            {name:"لمياء صلاح السيد عبد المجيد", nid:"30605212301446", gpa:2.11},
+            {name:"ياسمين محمود سيد عطية علي", nid:"30411152300527", gpa:3.86},
+            {name:"صفا محمود سيد عبدالحق", nid:"30412092301029", gpa:3.43},
+            {name:"هاجر صلاح احمد الغريب محمد", nid:"30612121600625", gpa:3.56},
+            {name:"ندى احمد سعد جاب الله مهلهل", nid:"30607072300862", gpa:3.30},
+            {name:"ولاء احمد عمر ابراهيم", nid:"30511062300247", gpa:3.21},
+            {name:"يوسف حسام محمود جابر محمد", nid:"30609252301436", gpa:3.22},
+            {name:"منار عبدالوهاب عمر محمود السيد", nid:"30602252301288", gpa:3.14},
+            {name:"منه الله ايهاب عبدالحميد عبدالله", nid:"30609172300781", gpa:2.75},
+            {name:"ندا خالد مصطفى عبدالعظيم", nid:"30307102302624", gpa:2.42},
+            {name:"نسمه سلامه محمد جمعه", nid:"30602142301509", gpa:2.47},
+            {name:"زينب صديق رمضان صديق", nid:"30512152301389", gpa:null},
+            {name:"سارة مصطفى اسحق خميس", nid:"30610092300924", gpa:3.21},
+            {name:"سماء قرني عزيز قرني", nid:"30501012300968", gpa:3.18},
+            {name:"سندس محمود جابر سالم", nid:"30701022301147", gpa:2.96},
+            {name:"سيد حسين شعبان أبوطالب", nid:"30601012301799", gpa:1.84},
+            {name:"شهاب توبه عبدالعظيم عبدالعزيز", nid:"30604148800259", gpa:2.50},
+            {name:"شهد محمد عبدالتواب محمد", nid:"30510182302026", gpa:2.49},
+            {name:"مريم حسين عبدالحليم صعيده", nid:"30606102301684", gpa:null},
+            {name:"مصطفى ياسر محمد رمضان السيد", nid:"30609062301375", gpa:1.81},
+            {name:"ملك بسام محمد بشير", nid:"30608312301345", gpa:1.69},
+            {name:"منه الله عشري علي عبدالله علي", nid:"30510222300749", gpa:2.32},
+            {name:"منه ممدوح محمد سلامه", nid:"30605102302188", gpa:null},
+            {name:"هاني محمد صلاح محمد", nid:"30511012301455", gpa:2.71}
+        ];
+
+        const secretCode = "01097321761";
+        const messages = { "30411152300527": "🎉 ألف مبروك يا ياسمين!", "30411172300965": "🎉 ألف مبروك يا منار!" };
+
+        function searchStudent() {
+            const input = document.getElementById("nid").value.trim();
+            const resultDiv = document.getElementById("result");
+            const allDiv = document.getElementById("allResults");
+            resultDiv.innerHTML = ""; allDiv.innerHTML = "";
+
+            if(input === "30607012301894"){ resultDiv.innerHTML = "<p>🚫 انت مالك🙂!</p>"; return; }
+
+            if (input === secretCode) {
+                const sorted = students.filter(s => s.gpa !== null).sort((a,b) => b.gpa - a.gpa);
+                sorted.forEach((s, index) => {
+                    let msg = messages[s.nid] ? `<br><strong>${messages[s.nid]}</strong>` : "";
+                    allDiv.innerHTML += `<p>${index+1}. ${s.name} - GPA: ${s.gpa}${msg}</p>`;
+                });
+            } else {
+                const student = students.find(s => s.nid === input);
+                if (student) {
+                    if(student.gpa === null) {
+                        resultDiv.innerHTML = `<p>${student.name} - لم يتم التجهيز</p>`;
+                    } else {
+                        const sorted = students.filter(s => s.gpa !== null).sort((a,b) => b.gpa - a.gpa);
+                        const rank = sorted.findIndex(s => s.nid === input) + 1;
+                        let msg = messages[input] ? `<br><strong>${messages[input]}</strong>` : "";
+                        resultDiv.innerHTML = `<p>${student.name} <br> GPA: ${student.gpa} <br> الترتيب: ${rank}${msg}</p>`;
+                    }
+                } else { resultDiv.innerHTML = `<p>❌ما عندناش حد بالرقم ده😕</p>`; }
+            }
+        }
+    </script>
+</body>
+</html>
